@@ -30,10 +30,14 @@ interface ResultAndOpponent {
   result: Result;
 }
 
-/** Rating at or above which a player is exempt from the 400-point cap (§8.3.1). */
+/**
+Rating at or above which a player is exempt from the 400-point cap (§8.3.1).
+*/
 const HIGH_RATED_THRESHOLD = 2650;
 
-/** Maximum rating difference used when calculating expected scores (§8.3.1). */
+/**
+Maximum rating difference used when calculating expected scores (§8.3.1).
+*/
 const MAX_DIFF = 400;
 
 // @see https://handbook.fide.com/chapter/B022024 Section 8.1.2
@@ -106,24 +110,24 @@ const DP_TABLE: readonly number[] = [
 ];
 
 /**
- * Calculates the delta (difference) between the actual and expected ratings, scaled by a factor `k`.
- *
- * @param actual - The actual performance rating.
- * @param expected - The expected performance rating.
- * @param k - A scaling factor.
- * @returns The scaled difference between actual and expected ratings.
- */
+Calculates the delta (difference) between the actual and expected ratings, scaled by a factor `k`.
+
+@param actual - The actual performance rating.
+@param expected - The expected performance rating.
+@param k - A scaling factor.
+@returns The scaled difference between actual and expected ratings.
+*/
 function delta(actual: number, expected: number, k: number): number {
   return k * (actual - expected);
 }
 
 /**
- * Calculates the expected probability of winning given two players' ratings.
- *
- * @param a - The rating of the first player.
- * @param b - The rating of the second player.
- * @returns The expected probability of the first player winning.
- */
+Calculates the expected probability of winning given two players' ratings.
+
+@param a - The rating of the first player.
+@param b - The rating of the second player.
+@returns The expected probability of the first player winning.
+*/
 function expected(a: number, b: number): number {
   // @see https://handbook.fide.com/chapter/B022024
   // Section 8.3.1 (effective 1 October 2025)
@@ -160,16 +164,16 @@ function expected(a: number, b: number): number {
 }
 
 /**
- * Determines the appropriate K-factor based on age, rating, game type, and other conditions.
- *
- * @param age - The age of the player. Defaults to 18.
- * @param everHigher2400 - Whether the player's rating has ever been higher than 2400.
- * @param gamesPlayed - The number of games the player has played. Defaults to 32.
- * @param gameType - The type of game: 'blitz', 'rapid', or 'standard'. Omitting defaults to standard.
- * @param gamesInPeriod - The number of games played in the rating period; used to cap K per §8.3.3.
- * @param rating - The current rating of the player.
- * @returns The K-factor to be used in rating calculations.
- */
+Determines the appropriate K-factor based on age, rating, game type, and other conditions.
+
+@param age - The age of the player. Defaults to 18.
+@param everHigher2400 - Whether the player's rating has ever been higher than 2400.
+@param gamesPlayed - The number of games the player has played. Defaults to 32.
+@param gameType - The type of game: 'blitz', 'rapid', or 'standard'. Omitting defaults to standard.
+@param gamesInPeriod - The number of games played in the rating period; used to cap K per §8.3.3.
+@param rating - The current rating of the player.
+@returns The K-factor to be used in rating calculations.
+*/
 function kFactor({
   age = 18,
   everHigher2400,
@@ -208,23 +212,23 @@ function kFactor({
 }
 
 /**
- * Rounds a number to the nearest integer, with 0.5 rounded away from zero.
- *
- * @see https://handbook.fide.com/chapter/B022024 Section 8.3.4
- */
+Rounds a number to the nearest integer, with 0.5 rounded away from zero.
+
+@see https://handbook.fide.com/chapter/B022024 Section 8.3.4
+*/
 function roundHalfAwayFromZero(x: number): number {
   return Math.sign(x) * Math.round(Math.abs(x));
 }
 
 /**
- * Updates the Elo ratings of two players based on the result of their game.
- *
- * @param a - The current rating of player A, or a PlayerOptions object.
- * @param b - The current rating of player B, or a PlayerOptions object.
- * @param resultOrOptions - The result of the game (0 for loss, 0.5 for draw, 1 for win)
- *                          or a GameOptions object containing the result and game type.
- * @returns A tuple of the updated ratings for both players.
- */
+Updates the Elo ratings of two players based on the result of their game.
+
+@param a - The current rating of player A, or a PlayerOptions object.
+@param b - The current rating of player B, or a PlayerOptions object.
+@param resultOrOptions - The result of the game (0 for loss, 0.5 for draw, 1 for win)
+                         or a GameOptions object containing the result and game type.
+@returns A tuple of the updated ratings for both players.
+*/
 function update(
   a: number | PlayerOptions,
   b: number | PlayerOptions,
@@ -273,13 +277,13 @@ function update(
 }
 
 /**
- * Calculates the performance rating of a player over a series of games.
- *
- * @see https://handbook.fide.com/chapter/B022024 Section 8.2.3
- * @param games - Array of games, each containing the opponent's rating and the result.
- * @returns The performance rating rounded to the nearest integer.
- * @throws {RangeError} If the games array is empty or contains invalid result values.
- */
+Calculates the performance rating of a player over a series of games.
+
+@see https://handbook.fide.com/chapter/B022024 Section 8.2.3
+@param games - Array of games, each containing the opponent's rating and the result.
+@returns The performance rating rounded to the nearest integer.
+@throws {RangeError} If the games array is empty or contains invalid result values.
+*/
 function performance(games: ResultAndOpponent[]): number {
   if (games.length === 0) {
     throw new RangeError('games must not be empty');
@@ -302,13 +306,13 @@ function performance(games: ResultAndOpponent[]): number {
 }
 
 /**
- * Calculates the initial rating of a previously unrated player.
- *
- * @see https://handbook.fide.com/chapter/B022024 Section 8.2
- * @param games - Array of games against rated opponents.
- * @returns The initial rating rounded to the nearest integer, capped at 2200.
- * @throws {RangeError} If the games array is empty or contains invalid result values.
- */
+Calculates the initial rating of a previously unrated player.
+
+@see https://handbook.fide.com/chapter/B022024 Section 8.2
+@param games - Array of games against rated opponents.
+@returns The initial rating rounded to the nearest integer, capped at 2200.
+@throws {RangeError} If the games array is empty or contains invalid result values.
+*/
 function initial(games: ResultAndOpponent[]): number {
   if (games.length === 0) {
     throw new RangeError('games must not be empty');

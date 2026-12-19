@@ -71,7 +71,7 @@
     "format": "pnpm run format:ci --write",
     "format:ci": "prettier -l \"**/*.+(css|js|json|jsx|md|mjs|mts|ts|tsx|yml|yaml)\"",
     "lint": "pnpm run lint:style && pnpm run lint:types",
-    "lint:ci": "pnpm run lint:style --max-warnings 0 && pnpm run lint:types",
+    "lint:ci": "eslint \"src/**/*.{ts,tsx}\" \"*.mjs\" --max-warnings 0 && pnpm run lint:types",
     "lint:style": "eslint \"src/**/*.{ts,tsx}\" \"*.mjs\" --fix",
     "lint:types": "tsc --noEmit --project tsconfig.json",
     "prepare": "husky && pnpm run build",
