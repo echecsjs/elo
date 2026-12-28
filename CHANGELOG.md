@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [4.0.3] - 2026-12-28
+
+### Changed
+
+- rebuilt with updated dev dependencies and tooling
+- switched automated publishing to npm trusted publishing (OIDC)
+
 ## [4.0.2] - 2026-04-09
 
 ### Changed
